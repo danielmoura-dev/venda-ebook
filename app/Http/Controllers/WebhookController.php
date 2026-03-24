@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use Illuminate\Support\Facades\Http;
+use App\Mail\EbookPurchased;
 
 class WebhookController extends Controller
 {
@@ -29,6 +30,8 @@ class WebhookController extends Controller
                     if ($order && $order->status !== 'approved') {
                         // Atualizamos o banco para Aprovado!
                         $order->update(['status' => 'approved']);
+
+                        EbookPurchased::send($order);
 
                     }
                 }
