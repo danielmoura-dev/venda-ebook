@@ -30,7 +30,7 @@ class CheckoutController extends Controller
         // 3 Cria o pedido como "Pendente"
         $order = Order::create([
             'user_id' => $user->id,
-            'price' => 29.90,
+            'price' => 00.01,
             'status' => 'pending'
         ]);
 
