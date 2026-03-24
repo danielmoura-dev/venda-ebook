@@ -7,6 +7,7 @@ use App\Models\Order;
 use Illuminate\Support\Facades\Http;
 use App\Mail\EbookPurchased;
 use Illuminate\Support\Facades\Log;
+use App\Jobs\SendEbookEmail;
 
 class WebhookController extends Controller
 {
@@ -38,7 +39,7 @@ class WebhookController extends Controller
                         // LOG: Registra o sucesso
                         Log::info("Pedido #{$order->id} aprovado com sucesso!");
 
-                        EbookPurchased::send($order);
+                        SendEbookEmail::dispatch($order);
                     } else {
                         // LOG: Se o pedido ja tava aprovado ou nao foi encontrado
                         Log::warning("Aviso: Pedido para o pagamento {$paymentId} já estava aprovado ou nao foi econtrado.");
