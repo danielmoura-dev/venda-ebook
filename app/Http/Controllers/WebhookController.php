@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Order;
 use Illuminate\Support\Facades\Http;
 use App\Mail\EbookPurchased;
+use Illuminate\Support\Facades\Log;
 
 class WebhookController extends Controller
 {
@@ -13,6 +14,9 @@ class WebhookController extends Controller
     {
         // O Mercado Pago manda o ID do pagamento dentro de um campo 'data.id'
         $paymentId = $request->input('data.id');
+
+        // LOG: REGISTRA QUE O MP BATEU NA PORTA
+        Log::info("Webhook recebido do Mercado Pago. ID do pagamento: {$paymentId}");
 
         if ($paymentId) {
             // Consultamos a API do MP para ter certeza de que esse pagamento é real (Segurança!)
@@ -31,10 +35,19 @@ class WebhookController extends Controller
                         // Atualizamos o banco para Aprovado!
                         $order->update(['status' => 'approved']);
 
+                        // LOG: Registra o sucesso
+                        Log::info("Pedido #{$order->id} aprovado com sucesso!");
+
                         EbookPurchased::send($order);
+                    } else {
+                        // LOG: Se o pedido ja tava aprovado ou nao foi encontrado
+                        Log::warning("Aviso: Pedido para o pagamento {$paymentId} já estava aprovado ou nao foi econtrado.");
 
                     }
                 }
+            } else {
+                // LOG: Se a API do MP falhar
+                Log::error("Falha ao consultar a API para o pagamento {$paymentId}");
             }
         }
 
